@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人消费管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            padding-top: 20px;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: none;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            padding: 15px 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .sidebar {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+        }
+        
+        .summary-card {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .summary-card .amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .expense {
+            color: #e63946;
+        }
+        
+        .income {
+            color: #2a9d8f;
+        }
+        
+        .budget {
+            color: var(--primary-color);
+        }
+        
+        .net-income {
+            color: #7209b7;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-right: 5px;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .record-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+        
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        
+        .record-amount {
+            font-weight: 600;
+        }
+        
+        .record-date {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .progress {
+            height: 10px;
+            margin-top: 5px;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+        
+        h2 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .time-period-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .time-period-btn {
+            flex: 1;
+            padding: 10px 15px;
+            text-align: center;
+            background-color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-period-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .custom-category-input {
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .detail-table {
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        
+        .detail-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            padding: 10px 8px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .detail-table td {
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .detail-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .month-selector {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .month-selector select {
+            margin: 0 10px;
+        }
+        
+        .budget-input {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .budget-input input {
+            max-width: 150px;
+            margin-right: 10px;
+        }
+        
+        .record-type-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .record-type-tab {
+            flex: 1;
+            padding: 10px 15px;
+            text-align: center;
+            background-color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .record-type-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-bottom: 20px;
+            }
+            
+            .detail-table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white rounded shadow-sm mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">💰 个人财务管理系统</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-tab="overview">概览</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="details">财务明细</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="settings">设置</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 概览页面 -->
+        <div id="overview-page" class="page-content">
+            <div class="row">
+                <!-- 左侧边栏 -->
+                <div class="col-lg-4">
+                    <div class="sidebar">
+                        <h2>财务概览</h2>
+                        
+                        <!-- 本月支出 -->
+                        <div class="card summary-card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">本月支出</h5>
+                                <div class="amount expense" id="monthlyExpense">¥0.00</div>
+                                <p class="card-text" id="monthlyExpenseComparison">暂无上月数据</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 本月收入 -->
+                        <div class="card summary-card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">本月收入</h5>
+                                <div class="amount income" id="monthlyIncome">¥0.00</div>
+                                <p class="card-text" id="monthlyIncomeComparison">暂无上月数据</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 净收入 -->
+                        <div class="card summary-card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">本月净收入</h5>
+                                <div class="amount net-income" id="monthlyNetIncome">¥0.00</div>
+                                <p class="card-text" id="netIncomeStatus">收支平衡</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 预算跟踪 -->
+                        <div class="card summary-card">
+                            <div class="card-body">
+                                <h5 class="card-title">月度预算</h5>
+                                <div class="amount budget" id="budgetAmount">¥0.00</div>
+                                <p class="card-text">已使用 <span id="budgetUsage">0%</span></p>
+                                <div class="progress">
+                                    <div id="budgetProgress" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="budget-input">
+                                    <input type="number" class="form-control form-control-sm" id="budgetInput" placeholder="设置预算">
+                                    <button class="btn btn-sm btn-primary" id="setBudgetBtn">设置</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 支出分类 -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                支出分类
+                            </div>
+                            <div class="card-body" id="expenseCategoryContainer">
+                                <p class="text-muted">暂无支出记录</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 收入分类 -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                收入分类
+                            </div>
+                            <div class="card-body" id="incomeCategoryContainer">
+                                <p class="text-muted">暂无收入记录</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 主要内容区域 -->
+                <div class="col-lg-8">
+                    <!-- 记录类型选择 -->
+                    <div class="record-type-tabs">
+                        <button class="record-type-tab active" data-type="expense">记录支出</button>
+                        <button class="record-type-tab" data-type="income">记录收入</button>
+                    </div>
+                    
+                    <!-- 记录支出表单 -->
+                    <div id="expense-form-container">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                记录新支出
+                            </div>
+                            <div class="card-body">
+                                <form id="expenseForm">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="expenseAmount" class="form-label">金额 (¥)</label>
+                                            <input type="number" class="form-control" id="expenseAmount" placeholder="输入金额" min="0" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="expenseCategory" class="form-label">分类</label>
+                                            <select class="form-select" id="expenseCategory" required>
+                                                <option value="">选择分类</option>
+                                                <option value="餐饮">餐饮</option>
+                                                <option value="购物">购物</option>
+                                                <option value="交通">交通</option>
+                                                <option value="娱乐">娱乐</option>
+                                                <option value="住房">住房</option>
+                                                <option value="医疗">医疗</option>
+                                                <option value="教育">教育</option>
+                                                <option value="其他">其他</option>
+                                                <option value="custom">自定义分类</option>
+                                            </select>
+                                            <div class="custom-category-input" id="expenseCustomCategoryInput">
+                                                <input type="text" class="form-control mt-2" id="expenseCustomCategory" placeholder="输入自定义分类名称">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="expenseDate" class="form-label">日期</label>
+                                            <input type="date" class="form-control" id="expenseDate" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="expensePayment" class="form-label">支付方式</label>
+                                            <select class="form-select" id="expensePayment">
+                                                <option value="现金">现金</option>
+                                                <option value="银行卡">银行卡</option>
+                                                <option value="支付宝">支付宝</option>
+                                                <option value="微信支付">微信支付</option>
+                                                <option value="信用卡">信用卡</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="expenseDescription" class="form-label">描述/备注</label>
+                                        <textarea class="form-control" id="expenseDescription" rows="2" placeholder="支出描述（可选）"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">保存支出记录</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 记录收入表单 -->
+                    <div id="income-form-container" style="display: none;">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                记录新收入
+                            </div>
+                            <div class="card-body">
+                                <form id="incomeForm">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="incomeAmount" class="form-label">金额 (¥)</label>
+                                            <input type="number" class="form-control" id="incomeAmount" placeholder="输入金额" min="0" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="incomeCategory" class="form-label">分类</label>
+                                            <select class="form-select" id="incomeCategory" required>
+                                                <option value="">选择分类</option>
+                                                <option value="工资">工资</option>
+                                                <option value="奖金">奖金</option>
+                                                <option value="投资">投资</option>
+                                                <option value="兼职">兼职</option>
+                                                <option value="理财">理财</option>
+                                                <option value="其他">其他</option>
+                                                <option value="custom">自定义分类</option>
+                                            </select>
+                                            <div class="custom-category-input" id="incomeCustomCategoryInput">
+                                                <input type="text" class="form-control mt-2" id="incomeCustomCategory" placeholder="输入自定义分类名称">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="incomeDate" class="form-label">日期</label>
+                                            <input type="date" class="form-control" id="incomeDate" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="incomeSource" class="form-label">收入来源</label>
+                                            <input type="text" class="form-control" id="incomeSource" placeholder="收入来源（可选）">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="incomeDescription" class="form-label">描述/备注</label>
+                                        <textarea class="form-control" id="incomeDescription" rows="2" placeholder="收入描述（可选）"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">保存收入记录</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 时间范围选择器 -->
+                    <div class="time-period-selector">
+                        <button class="time-period-btn active" data-period="daily">每日分析</button>
+                        <button class="time-period-btn" data-period="monthly">每月分析</button>
+                        <button class="time-period-btn" data-period="yearly">年度分析</button>
+                    </div>
+                    
+                    <!-- 财务统计图表 -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            财务统计分析
+                        </div>
+                        <div class="card-body">
+                            <canvas id="financeChart" height="250"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- 最近财务记录 -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>最近财务记录</span>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary" id="clearAllBtn">清空所有记录</button>
+                            </div>
+                        </div>
+                        <div class="card-body" id="recentRecords">
+                            <p class="text-muted">暂无财务记录</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 财务明细页面 -->
+        <div id="details-page" class="page-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    财务明细表
+                </div>
+                <div class="card-body">
+                    <div class="time-period-selector mb-4">
+                        <button class="time-period-btn active" data-period="monthly-detail">月度明细</button>
+                        <button class="time-period-btn" data-period="yearly-detail">年度明细</button>
+                    </div>
+                    
+                    <!-- 月度明细 -->
+                    <div id="monthly-detail-content" class="detail-content">
+                        <div class="month-selector">
+                            <button class="btn btn-sm btn-outline-secondary" id="prevMonthBtn">&lt;</button>
+                            <select class="form-select form-select-sm" id="monthSelect" style="max-width: 200px;">
+                                <!-- 月份选项将通过JavaScript动态生成 -->
+                            </select>
+                            <button class="btn btn-sm btn-outline-secondary" id="nextMonthBtn">&gt;</button>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>类型</th>
+                                        <th>分类</th>
+                                        <th>描述</th>
+                                        <th>支付方式/来源</th>
+                                        <th>金额</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthlyDetailTable">
+                                    <!-- 月度明细数据将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 年度明细 -->
+                    <div id="yearly-detail-content" class="detail-content" style="display: none;">
+                        <div class="month-selector">
+                            <button class="btn btn-sm btn-outline-secondary" id="prevYearBtn">&lt;</button>
+                            <select class="form-select form-select-sm" id="yearSelect" style="max-width: 150px;">
+                                <!-- 年份选项将通过JavaScript动态生成 -->
+                            </select>
+                            <button class="btn btn-sm btn-outline-secondary" id="nextYearBtn">&gt;</button>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>月份</th>
+                                        <th>支出</th>
+                                        <th>收入</th>
+                                        <th>净收入</th>
+                                        <th>预算使用率</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="yearlyDetailTable">
+                                    <!-- 年度明细数据将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置页面 -->
+        <div id="settings-page" class="page-content" style="display: none;">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            数据管理
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h5>导出数据</h5>
+                                <p>将您的财务数据导出为CSV文件</p>
+                                <button class="btn btn-outline-primary" id="exportDataBtn">导出数据</button>
+                            </div>
+                            <div class="mb-3">
+                                <h5>导入数据</h5>
+                                <p>从CSV文件导入财务数据</p>
+                                <input type="file" class="form-control mb-2" id="importFile" accept=".csv">
+                                <button class="btn btn-outline-primary" id="importDataBtn">导入数据</button>
+                            </div>
+                            <div>
+                                <h5>清空数据</h5>
+                                <p>删除所有财务记录（此操作不可撤销）</p>
+                                <button class="btn btn-outline-danger" id="clearAllDataBtn">清空所有数据</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            分类管理
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h5>支出分类</h5>
+                                <p>管理支出分类</p>
+                                <div class="input-group mb-2">
+                                    <input type="text" class="form-control" id="newExpenseCategoryInput" placeholder="新支出分类">
+                                    <button class="btn btn-primary" id="addExpenseCategoryBtn">添加</button>
+                                </div>
+                                <div id="expenseCategoriesList">
+                                    <!-- 支出分类列表将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <h5>收入分类</h5>
+                                <p>管理收入分类</p>
+                                <div class="input-group mb-2">
+                                    <input type="text" class="form-control" id="newIncomeCategoryInput" placeholder="新收入分类">
+                                    <button class="btn btn-primary" id="addIncomeCategoryBtn">添加</button>
+                                </div>
+                                <div id="incomeCategoriesList">
+                                    <!-- 收入分类列表将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 数据存储
+        let records = JSON.parse(localStorage.getItem('records')) || [];
+        let expenseCategories = JSON.parse(localStorage.getItem('expenseCategories')) || ['餐饮', '购物', '交通', '娱乐', '住房', '医疗', '教育', '其他'];
+        let incomeCategories = JSON.parse(localStorage.getItem('incomeCategories')) || ['工资', '奖金', '投资', '兼职', '理财', '其他'];
+        let budget = JSON.parse(localStorage.getItem('budget')) || 5000;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let currentDetailYear = currentYear;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置今天为默认日期
+            document.getElementById('expenseDate').valueAsDate = new Date();
+            document.getElementById('incomeDate').valueAsDate = new Date();
+            
+            // 初始化预算显示
+            document.getElementById('budgetAmount').textContent = `¥${budget.toFixed(2)}`;
+            document.getElementById('budgetInput').value = budget;
+            
+            // 更新UI
+            updateUI();
+            
+            // 初始化图表
+            initChart('daily');
+            
+            // 初始化明细页面
+            initDetailPages();
+            
+            // 记录类型切换事件
+            document.querySelectorAll('.record-type-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.record-type-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const type = this.dataset.type;
+                    if (type === 'expense') {
+                        document.getElementById('expense-form-container').style.display = 'block';
+                        document.getElementById('income-form-container').style.display = 'none';
+                    } else {
+                        document.getElementById('expense-form-container').style.display = 'none';
+                        document.getElementById('income-form-container').style.display = 'block';
+                    }
+                });
+            });
+            
+            // 时间范围选择器事件
+            document.querySelectorAll('.time-period-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const parent = this.closest('.time-period-selector');
+                    parent.querySelectorAll('.time-period-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.dataset.period.includes('detail')) {
+                        // 明细页面时间范围切换
+                        const period = this.dataset.period;
+                        document.querySelectorAll('.detail-content').forEach(content => {
+                            content.style.display = 'none';
+                        });
+                        document.getElementById(`${period}-content`).style.display = 'block';
+                        
+                        if (period === 'monthly-detail') {
+                            updateMonthlyDetailTable();
+                        } else if (period === 'yearly-detail') {
+                            updateYearlyDetailTable();
+                        }
+                    } else {
+                        // 概览页面时间范围切换
+                        initChart(this.dataset.period);
+                    }
+                });
+            });
+            
+            // 分类选择变化事件
+            document.getElementById('expenseCategory').addEventListener('change', function() {
+                const customInput = document.getElementById('expenseCustomCategoryInput');
+                if (this.value === 'custom') {
+                    customInput.style.display = 'block';
+                } else {
+                    customInput.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('incomeCategory').addEventListener('change', function() {
+                const customInput = document.getElementById('incomeCustomCategoryInput');
+                if (this.value === 'custom') {
+                    customInput.style.display = 'block';
+                } else {
+                    customInput.style.display = 'none';
+                }
+            });
+            
+            // 清空所有记录按钮事件
+            document.getElementById('clearAllBtn').addEventListener('click', function() {
+                if (confirm('确定要清空所有财务记录吗？此操作不可撤销！')) {
+                    records = [];
+                    localStorage.setItem('records', JSON.stringify(records));
+                    updateUI();
+                    initChart(document.querySelector('.time-period-btn.active').dataset.period);
+                }
+            });
+            
+            // 设置预算按钮事件
+            document.getElementById('setBudgetBtn').addEventListener('click', function() {
+                const newBudget = parseFloat(document.getElementById('budgetInput').value);
+                if (isNaN(newBudget) || newBudget < 0) {
+                    alert('请输入有效的预算金额');
+                    return;
+                }
+                
+                budget = newBudget;
+                localStorage.setItem('budget', JSON.stringify(budget));
+                document.getElementById('budgetAmount').textContent = `¥${budget.toFixed(2)}`;
+                updateSummary();
+                alert('预算设置成功！');
+            });
+            
+            // 导航菜单事件
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tab = this.dataset.tab;
+                    
+                    // 更新导航状态
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应页面
+                    document.querySelectorAll('.page-content').forEach(page => {
+                        page.style.display = 'none';
+                    });
+                    document.getElementById(`${tab}-page`).style.display = 'block';
+                });
+            });
+            
+            // 添加支出分类按钮事件
+            document.getElementById('addExpenseCategoryBtn').addEventListener('click', function() {
+                const newCategory = document.getElementById('newExpenseCategoryInput').value.trim();
+                if (!newCategory) {
+                    alert('请输入分类名称');
+                    return;
+                }
+                
+                if (expenseCategories.includes(newCategory)) {
+                    alert('该分类已存在');
+                    return;
+                }
+                
+                expenseCategories.push(newCategory);
+                localStorage.setItem('expenseCategories', JSON.stringify(expenseCategories));
+                updateExpenseCategoriesList();
+                document.getElementById('newExpenseCategoryInput').value = '';
+                alert('支出分类添加成功！');
+            });
+            
+            // 添加收入分类按钮事件
+            document.getElementById('addIncomeCategoryBtn').addEventListener('click', function() {
+                const newCategory = document.getElementById('newIncomeCategoryInput').value.trim();
+                if (!newCategory) {
+                    alert('请输入分类名称');
+                    return;
+                }
+                
+                if (incomeCategories.includes(newCategory)) {
+                    alert('该分类已存在');
+                    return;
+                }
+                
+                incomeCategories.push(newCategory);
+                localStorage.setItem('incomeCategories', JSON.stringify(incomeCategories));
+                updateIncomeCategoriesList();
+                document.getElementById('newIncomeCategoryInput').value = '';
+                alert('收入分类添加成功！');
+            });
+            
+            // 导出数据按钮事件
+            document.getElementById('exportDataBtn').addEventListener('click', function() {
+                exportData();
+            });
+            
+            // 导入数据按钮事件
+            document.getElementById('importDataBtn').addEventListener('click', function() {
+                const fileInput = document.getElementById('importFile');
+                if (fileInput.files.length === 0) {
+                    alert('请选择要导入的文件');
+                    return;
+                }
+                
+                importData(fileInput.files[0]);
+            });
+            
+            // 清空所有数据按钮事件
+            document.getElementById('clearAllDataBtn').addEventListener('click', function() {
+                if (confirm('确定要清空所有数据吗？包括财务记录、分类和预算设置。此操作不可撤销！')) {
+                    records = [];
+                    expenseCategories = ['餐饮', '购物', '交通', '娱乐', '住房', '医疗', '教育', '其他'];
+                    incomeCategories = ['工资', '奖金', '投资', '兼职', '理财', '其他'];
+                    budget = 5000;
+                    
+                    localStorage.setItem('records', JSON.stringify(records));
+                    localStorage.setItem('expenseCategories', JSON.stringify(expenseCategories));
+                    localStorage.setItem('incomeCategories', JSON.stringify(incomeCategories));
+                    localStorage.setItem('budget', JSON.stringify(budget));
+                    
+                    updateUI();
+                    initChart('daily');
+                    updateExpenseCategoriesList();
+                    updateIncomeCategoriesList();
+                    document.getElementById('budgetInput').value = budget;
+                    document.getElementById('budgetAmount').textContent = `¥${budget.toFixed(2)}`;
+                    
+                    alert('所有数据已清空！');
+                }
+            });
+        });
+        
+        // 处理支出表单提交
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            let category = document.getElementById('expenseCategory').value;
+            const date = document.getElementById('expenseDate').value;
+            const payment = document.getElementById('expensePayment').value;
+            const description = document.getElementById('expenseDescription').value;
+            
+            // 处理自定义分类
+            if (category === 'custom') {
+                category = document.getElementById('expenseCustomCategory').value.trim();
+                if (!category) {
+                    alert('请输入自定义分类名称');
+                    return;
+                }
+                
+                // 添加到分类列表
+                if (!expenseCategories.includes(category)) {
+                    expenseCategories.push(category);
+                    localStorage.setItem('expenseCategories', JSON.stringify(expenseCategories));
+                    updateExpenseCategoriesList();
+                }
+            }
+            
+            // 创建新记录
+            const newRecord = {
+                id: Date.now(),
+                type: 'expense',
+                amount: amount,
+                category: category,
+                date: date,
+                payment: payment,
+                description: description
+            };
+            
+            // 添加到记录列表
+            records.push(newRecord);
+            localStorage.setItem('records', JSON.stringify(records));
+            
+            // 更新UI
+            updateUI();
+            
+            // 更新图表
+            initChart(document.querySelector('.time-period-btn.active').dataset.period);
+            
+            // 重置表单
+            this.reset();
+            document.getElementById('expenseDate').valueAsDate = new Date();
+            document.getElementById('expenseCustomCategoryInput').style.display = 'none';
+            
+            alert('支出记录已保存！');
+        });
+        
+        // 处理收入表单提交
+        document.getElementById('incomeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('incomeAmount').value);
+            let category = document.getElementById('incomeCategory').value;
+            const date = document.getElementById('incomeDate').value;
+            const source = document.getElementById('incomeSource').value;
+            const description = document.getElementById('incomeDescription').value;
+            
+            // 处理自定义分类
+            if (category === 'custom') {
+                category = document.getElementById('incomeCustomCategory').value.trim();
+                if (!category) {
+                    alert('请输入自定义分类名称');
+                    return;
+                }
+                
+                // 添加到分类列表
+                if (!incomeCategories.includes(category)) {
+                    incomeCategories.push(category);
+                    localStorage.setItem('incomeCategories', JSON.stringify(incomeCategories));
+                    updateIncomeCategoriesList();
+                }
+            }
+            
+            // 创建新记录
+            const newRecord = {
+                id: Date.now(),
+                type: 'income',
+                amount: amount,
+                category: category,
+                date: date,
+                source: source,
+                description: description
+            };
+            
+            // 添加到记录列表
+            records.push(newRecord);
+            localStorage.setItem('records', JSON.stringify(records));
+            
+            // 更新UI
+            updateUI();
+            
+            // 更新图表
+            initChart(document.querySelector('.time-period-btn.active').dataset.period);
+            
+            // 重置表单
+            this.reset();
+            document.getElementById('incomeDate').valueAsDate = new Date();
+            document.getElementById('incomeCustomCategoryInput').style.display = 'none';
+            
+            alert('收入记录已保存！');
+        });
+        
+        // 更新UI
+        function updateUI() {
+            updateSummary();
+            updateRecentRecords();
+            updateCategories();
+        }
+        
+        // 更新概览数据
+        function updateSummary() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            // 计算本月支出
+            const monthlyExpenses = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return record.type === 'expense' && 
+                       recordDate.getMonth() === currentMonth && 
+                       recordDate.getFullYear() === currentYear;
+            });
+            
+            const monthlyExpenseTotal = monthlyExpenses.reduce((sum, record) => sum + record.amount, 0);
+            document.getElementById('monthlyExpense').textContent = `¥${monthlyExpenseTotal.toFixed(2)}`;
+            
+            // 计算本月收入
+            const monthlyIncomes = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return record.type === 'income' && 
+                       recordDate.getMonth() === currentMonth && 
+                       recordDate.getFullYear() === currentYear;
+            });
+            
+            const monthlyIncomeTotal = monthlyIncomes.reduce((sum, record) => sum + record.amount, 0);
+            document.getElementById('monthlyIncome').textContent = `¥${monthlyIncomeTotal.toFixed(2)}`;
+            
+            // 计算净收入
+            const monthlyNetIncome = monthlyIncomeTotal - monthlyExpenseTotal;
+            document.getElementById('monthlyNetIncome').textContent = `¥${monthlyNetIncome.toFixed(2)}`;
+            
+            // 更新净收入状态
+            if (monthlyNetIncome > 0) {
+                document.getElementById('netIncomeStatus').textContent = '收入大于支出';
+                document.getElementById('netIncomeStatus').className = 'card-text text-success';
+            } else if (monthlyNetIncome < 0) {
+                document.getElementById('netIncomeStatus').textContent = '支出大于收入';
+                document.getElementById('netIncomeStatus').className = 'card-text text-danger';
+            } else {
+                document.getElementById('netIncomeStatus').textContent = '收支平衡';
+                document.getElementById('netIncomeStatus').className = 'card-text text-muted';
+            }
+            
+            // 计算上月支出
+            const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+            const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+            
+            const lastMonthExpenses = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return record.type === 'expense' && 
+                       recordDate.getMonth() === lastMonth && 
+                       recordDate.getFullYear() === lastMonthYear;
+            });
+            
+            const lastMonthExpenseTotal = lastMonthExpenses.reduce((sum, record) => sum + record.amount, 0);
+            
+            // 计算上月收入
+            const lastMonthIncomes = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return record.type === 'income' && 
+                       recordDate.getMonth() === lastMonth && 
+                       recordDate.getFullYear() === lastMonthYear;
+            });
+            
+            const lastMonthIncomeTotal = lastMonthIncomes.reduce((sum, record) => sum + record.amount, 0);
+            
+            // 计算预算使用情况
+            const budgetUsage = (monthlyExpenseTotal / budget) * 100;
+            document.getElementById('budgetUsage').textContent = `${budgetUsage.toFixed(1)}%`;
+            document.getElementById('budgetProgress').style.width = `${Math.min(budgetUsage, 100)}%`;
+            
+            // 更新预算进度条颜色
+            if (budgetUsage > 90) {
+                document.getElementById('budgetProgress').className = 'progress-bar bg-danger';
+            } else if (budgetUsage > 70) {
+                document.getElementById('budgetProgress').className = 'progress-bar bg-warning';
+            } else {
+                document.getElementById('budgetProgress').className = 'progress-bar bg-success';
+            }
+            
+            // 更新月度支出对比
+            if (lastMonthExpenseTotal > 0) {
+                const change = ((monthlyExpenseTotal - lastMonthExpenseTotal) / lastMonthExpenseTotal) * 100;
+                const changeText = change >= 0 ? `比上月增加 ${change.toFixed(1)}%` : `比上月减少 ${Math.abs(change).toFixed(1)}%`;
+                document.getElementById('monthlyExpenseComparison').textContent = changeText;
+            } else {
+                document.getElementById('monthlyExpenseComparison').textContent = '暂无上月数据';
+            }
+            
+            // 更新月度收入对比
+            if (lastMonthIncomeTotal > 0) {
+                const change = ((monthlyIncomeTotal - lastMonthIncomeTotal) / lastMonthIncomeTotal) * 100;
+                const changeText = change >= 0 ? `比上月增加 ${change.toFixed(1)}%` : `比上月减少 ${Math.abs(change).toFixed(1)}%`;
+                document.getElementById('monthlyIncomeComparison').textContent = changeText;
+            } else {
+                document.getElementById('monthlyIncomeComparison').textContent = '暂无上月数据';
+            }
+        }
+        
+        // 更新最近财务记录
+        function updateRecentRecords() {
+            const container = document.getElementById('recentRecords');
+            
+            if (records.length === 0) {
+                container.innerHTML = '<p class="text-muted">暂无财务记录</p>';
+                return;
+            }
+            
+            // 按日期排序，最近的在前
+            const sortedRecords = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 只显示最近10条记录
+            const recentRecords = sortedRecords.slice(0, 10);
+            
+            container.innerHTML = '';
+            recentRecords.forEach(record => {
+                const recordDate = new Date(record.date);
+                const formattedDate = recordDate.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                
+                const isExpense = record.type === 'expense';
+                const amountClass = isExpense ? 'expense' : 'income';
+                const typeText = isExpense ? '支出' : '收入';
+                const paymentSource = isExpense ? record.payment : record.source || '-';
+                
+                const item = document.createElement('div');
+                item.className = 'record-item d-flex justify-content-between';
+                item.innerHTML = `
+                    <div>
+                        <div class="fw-bold">${record.description || record.category}</div>
+                        <div class="record-date">${formattedDate} · ${typeText} · ${paymentSource}</div>
+                    </div>
+                    <div class="record-amount ${amountClass}">${isExpense ? '-' : '+'}¥${record.amount.toFixed(2)}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+        
+        // 更新分类显示
+        function updateCategories() {
+            const expenseContainer = document.getElementById('expenseCategoryContainer');
+            const incomeContainer = document.getElementById('incomeCategoryContainer');
+            
+            // 计算每个支出分类的总金额
+            const expenseCategoryTotals = {};
+            records.filter(r => r.type === 'expense').forEach(record => {
+                if (expenseCategoryTotals[record.category]) {
+                    expenseCategoryTotals[record.category] += record.amount;
+                } else {
+                    expenseCategoryTotals[record.category] = record.amount;
+                }
+            });
+            
+            // 计算每个收入分类的总金额
+            const incomeCategoryTotals = {};
+            records.filter(r => r.type === 'income').forEach(record => {
+                if (incomeCategoryTotals[record.category]) {
+                    incomeCategoryTotals[record.category] += record.amount;
+                } else {
+                    incomeCategoryTotals[record.category] = record.amount;
+                }
+            });
+            
+            // 更新支出分类显示
+            if (Object.keys(expenseCategoryTotals).length === 0) {
+                expenseContainer.innerHTML = '<p class="text-muted">暂无支出记录</p>';
+            } else {
+                expenseContainer.innerHTML = '';
+                Object.keys(expenseCategoryTotals).forEach(category => {
+                    const amount = expenseCategoryTotals[category];
+                    const badge = document.createElement('span');
+                    badge.className = 'category-badge';
+                    badge.style.backgroundColor = getCategoryColor(category, 'expense');
+                    badge.textContent = `${category} ¥${amount.toFixed(2)}`;
+                    expenseContainer.appendChild(badge);
+                });
+            }
+            
+            // 更新收入分类显示
+            if (Object.keys(incomeCategoryTotals).length === 0) {
+                incomeContainer.innerHTML = '<p class="text-muted">暂无收入记录</p>';
+            } else {
+                incomeContainer.innerHTML = '';
+                Object.keys(incomeCategoryTotals).forEach(category => {
+                    const amount = incomeCategoryTotals[category];
+                    const badge = document.createElement('span');
+                    badge.className = 'category-badge';
+                    badge.style.backgroundColor = getCategoryColor(category, 'income');
+                    badge.textContent = `${category} ¥${amount.toFixed(2)}`;
+                    incomeContainer.appendChild(badge);
+                });
+            }
+        }
+        
+        // 获取分类颜色
+        function getCategoryColor(category, type) {
+            const expenseColors = [
+                '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3',
+                '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43', '#10ac84', '#ee5a24'
+            ];
+            
+            const incomeColors = [
+                '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#264653', '#2a9d8f',
+                '#e9c46a', '#f4a261', '#e76f51', '#264653', '#2a9d8f', '#e9c46a'
+            ];
+            
+            const colors = type === 'expense' ? expenseColors : incomeColors;
+            const categoryList = type === 'expense' ? expenseCategories : incomeCategories;
+            
+            // 为每个分类分配固定颜色
+            const index = categoryList.indexOf(category);
+            return index !== -1 ? colors[index % colors.length] : colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 初始化图表
+        function initChart(period) {
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            
+            // 销毁现有图表
+            if (window.financeChartInstance) {
+                window.financeChartInstance.destroy();
+            }
+            
+            let chartData;
+            let chartType;
+            let chartTitle;
+            
+            switch (period) {
+                case 'daily':
+                    chartData = getDailyData();
+                    chartType = 'bar';
+                    chartTitle = '近30天收支趋势';
+                    break;
+                case 'monthly':
+                    chartData = getMonthlyData();
+                    chartType = 'bar';
+                    chartTitle = '月度收支对比';
+                    break;
+                case 'yearly':
+                    chartData = getYearlyData();
+                    chartType = 'line';
+                    chartTitle = '年度收支趋势';
+                    break;
+            }
+            
+            window.financeChartInstance = new Chart(ctx, {
+                type: chartType,
+                data: chartData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: chartTitle
+                        }
+                    },
+                    scales: chartType === 'bar' ? {
+                        y: {
+                            beginAtZero: true
+                        }
+                    } : {}
+                }
+            });
+        }
+        
+        // 获取每日数据
+        function getDailyData() {
+            const dailyExpenseData = {};
+            const dailyIncomeData = {};
+            const now = new Date();
+            
+            // 初始化最近30天的数据
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date(now);
+                date.setDate(now.getDate() - i);
+                const dateString = date.toISOString().split('T')[0];
+                dailyExpenseData[dateString] = 0;
+                dailyIncomeData[dateString] = 0;
+            }
+            
+            // 填充实际数据
+            records.forEach(record => {
+                const recordDate = record.date;
+                if (record.type === 'expense' && dailyExpenseData.hasOwnProperty(recordDate)) {
+                    dailyExpenseData[recordDate] += record.amount;
+                } else if (record.type === 'income' && dailyIncomeData.hasOwnProperty(recordDate)) {
+                    dailyIncomeData[recordDate] += record.amount;
+                }
+            });
+            
+            const labels = Object.keys(dailyExpenseData).map(date => {
+                const d = new Date(date);
+                return `${d.getMonth() + 1}/${d.getDate()}`;
+            });
+            
+            const expenseData = Object.values(dailyExpenseData);
+            const incomeData = Object.values(dailyIncomeData);
+            
+            return {
+                labels: labels,
+                datasets: [
+                    {
+                        label: '每日支出',
+                        data: expenseData,
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '每日收入',
+                        data: incomeData,
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+        }
+        
+        // 获取月度数据
+        function getMonthlyData() {
+            const monthlyExpenseData = {};
+            const monthlyIncomeData = {};
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // 初始化最近12个月的数据
+            for (let i = 11; i >= 0; i--) {
+                const month = (now.getMonth() - i + 12) % 12;
+                const year = currentYear - Math.floor((11 - i) / 12);
+                const key = `${year}-${month}`;
+                monthlyExpenseData[key] = 0;
+                monthlyIncomeData[key] = 0;
+            }
+            
+            // 填充实际数据
+            records.forEach(record => {
+                const recordDate = new Date(record.date);
+                const month = recordDate.getMonth();
+                const year = recordDate.getFullYear();
+                const key = `${year}-${month}`;
+                
+                if (record.type === 'expense' && monthlyExpenseData.hasOwnProperty(key)) {
+                    monthlyExpenseData[key] += record.amount;
+                } else if (record.type === 'income' && monthlyIncomeData.hasOwnProperty(key)) {
+                    monthlyIncomeData[key] += record.amount;
+                }
+            });
+            
+            const labels = Object.keys(monthlyExpenseData).map(key => {
+                const [year, month] = key.split('-');
+                return `${parseInt(month) + 1}月`;
+            });
+            
+            const expenseData = Object.values(monthlyExpenseData);
+            const incomeData = Object.values(monthlyIncomeData);
+            
+            return {
+                labels: labels,
+                datasets: [
+                    {
+                        label: '月度支出',
+                        data: expenseData,
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '月度收入',
+                        data: incomeData,
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+        }
+        
+        // 获取年度数据
+        function getYearlyData() {
+            const yearlyExpenseData = {};
+            const yearlyIncomeData = {};
+            
+            // 初始化最近5年的数据
+            const currentYear = new Date().getFullYear();
+            for (let i = 4; i >= 0; i--) {
+                const year = currentYear - i;
+                yearlyExpenseData[year] = 0;
+                yearlyIncomeData[year] = 0;
+            }
+            
+            // 填充实际数据
+            records.forEach(record => {
+                const recordDate = new Date(record.date);
+                const year = recordDate.getFullYear();
+                
+                if (record.type === 'expense' && yearlyExpenseData.hasOwnProperty(year)) {
+                    yearlyExpenseData[year] += record.amount;
+                } else if (record.type === 'income' && yearlyIncomeData.hasOwnProperty(year)) {
+                    yearlyIncomeData[year] += record.amount;
+                }
+            });
+            
+            const labels = Object.keys(yearlyExpenseData);
+            const expenseData = Object.values(yearlyExpenseData);
+            const incomeData = Object.values(yearlyIncomeData);
+            
+            return {
+                labels: labels,
+                datasets: [
+                    {
+                        label: '年度支出',
+                        data: expenseData,
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    },
+                    {
+                        label: '年度收入',
+                        data: incomeData,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }
+                ]
+            };
+        }
+        
+        // 初始化明细页面
+        function initDetailPages() {
+            // 初始化月份选择器
+            initMonthSelector();
+            
+            // 初始化年份选择器
+            initYearSelector();
+            
+            // 更新月度明细表
+            updateMonthlyDetailTable();
+            
+            // 更新年度明细表
+            updateYearlyDetailTable();
+            
+            // 月份切换按钮事件
+            document.getElementById('prevMonthBtn').addEventListener('click', function() {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                updateMonthSelector();
+                updateMonthlyDetailTable();
+            });
+            
+            document.getElementById('nextMonthBtn').addEventListener('click', function() {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                updateMonthSelector();
+                updateMonthlyDetailTable();
+            });
+            
+            // 年份切换按钮事件
+            document.getElementById('prevYearBtn').addEventListener('click', function() {
+                currentDetailYear--;
+                updateYearSelector();
+                updateYearlyDetailTable();
+            });
+            
+            document.getElementById('nextYearBtn').addEventListener('click', function() {
+                currentDetailYear++;
+                updateYearSelector();
+                updateYearlyDetailTable();
+            });
+            
+            // 月份选择变化事件
+            document.getElementById('monthSelect').addEventListener('change', function() {
+                const [year, month] = this.value.split('-');
+                currentYear = parseInt(year);
+                currentMonth = parseInt(month);
+                updateMonthlyDetailTable();
+            });
+            
+            // 年份选择变化事件
+            document.getElementById('yearSelect').addEventListener('change', function() {
+                currentDetailYear = parseInt(this.value);
+                updateYearlyDetailTable();
+            });
+            
+            // 初始化分类列表
+            updateExpenseCategoriesList();
+            updateIncomeCategoriesList();
+        }
+        
+        // 初始化月份选择器
+        function initMonthSelector() {
+            const monthSelect = document.getElementById('monthSelect');
+            monthSelect.innerHTML = '';
+            
+            // 获取所有有财务记录的月份
+            const monthsWithData = new Set();
+            records.forEach(record => {
+                const date = new Date(record.date);
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                monthsWithData.add(`${year}-${month}`);
+            });
+            
+            // 添加当前月份
+            monthsWithData.add(`${currentYear}-${currentMonth}`);
+            
+            // 将月份转换为选项
+            const sortedMonths = Array.from(monthsWithData).sort().reverse();
+            
+            sortedMonths.forEach(monthKey => {
+                const [year, month] = monthKey.split('-');
+                const option = document.createElement('option');
+                option.value = monthKey;
+                option.textContent = `${year}年${parseInt(month) + 1}月`;
+                if (parseInt(year) === currentYear && parseInt(month) === currentMonth) {
+                    option.selected = true;
+                }
+                monthSelect.appendChild(option);
+            });
+        }
+        
+        // 更新月份选择器
+        function updateMonthSelector() {
+            const monthSelect = document.getElementById('monthSelect');
+            const currentOption = `${currentYear}-${currentMonth}`;
+            
+            // 检查当前月份是否已在选项中
+            let found = false;
+            for (let i = 0; i < monthSelect.options.length; i++) {
+                if (monthSelect.options[i].value === currentOption) {
+                    monthSelect.options[i].selected = true;
+                    found = true;
+                    break;
+                }
+            }
+            
+            // 如果未找到，添加新选项
+            if (!found) {
+                const option = document.createElement('option');
+                option.value = currentOption;
+                option.textContent = `${currentYear}年${currentMonth + 1}月`;
+                option.selected = true;
+                monthSelect.appendChild(option);
+            }
+        }
+        
+        // 初始化年份选择器
+        function initYearSelector() {
+            const yearSelect = document.getElementById('yearSelect');
+            yearSelect.innerHTML = '';
+            
+            // 获取所有有财务记录的年份
+            const yearsWithData = new Set();
+            records.forEach(record => {
+                const date = new Date(record.date);
+                yearsWithData.add(date.getFullYear());
+            });
+            
+            // 添加当前年份
+            yearsWithData.add(currentDetailYear);
+            
+            // 将年份转换为选项
+            const sortedYears = Array.from(yearsWithData).sort((a, b) => b - a);
+            
+            sortedYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = `${year}年`;
+                if (year === currentDetailYear) {
+                    option.selected = true;
+                }
+                yearSelect.appendChild(option);
+            });
+        }
+        
+        // 更新年份选择器
+        function updateYearSelector() {
+            const yearSelect = document.getElementById('yearSelect');
+            
+            // 检查当前年份是否已在选项中
+            let found = false;
+            for (let i = 0; i < yearSelect.options.length; i++) {
+                if (parseInt(yearSelect.options[i].value) === currentDetailYear) {
+                    yearSelect.options[i].selected = true;
+                    found = true;
+                    break;
+                }
+            }
+            
+            // 如果未找到，添加新选项
+            if (!found) {
+                const option = document.createElement('option');
+                option.value = currentDetailYear;
+                option.textContent = `${currentDetailYear}年`;
+                option.selected = true;
+                yearSelect.insertBefore(option, yearSelect.firstChild);
+            }
+        }
+        
+        // 更新月度明细表
+        function updateMonthlyDetailTable() {
+            const tableBody = document.getElementById('monthlyDetailTable');
+            tableBody.innerHTML = '';
+            
+            // 过滤出当前月份的财务记录
+            const monthlyRecords = records.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate.getMonth() === currentMonth && recordDate.getFullYear() === currentYear;
+            });
+            
+            if (monthlyRecords.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="6" class="text-center text-muted">该月份暂无财务记录</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+            
+            // 按日期排序
+            monthlyRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 填充表格
+            monthlyRecords.forEach(record => {
+                const recordDate = new Date(record.date);
+                const formattedDate = recordDate.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                
+                const isExpense = record.type === 'expense';
+                const typeText = isExpense ? '支出' : '收入';
+                const amountClass = isExpense ? 'expense' : 'income';
+                const amountPrefix = isExpense ? '-' : '+';
+                const paymentSource = isExpense ? record.payment : record.source || '-';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${typeText}</td>
+                    <td>${record.category}</td>
+                    <td>${record.description || '-'}</td>
+                    <td>${paymentSource}</td>
+                    <td class="${amountClass}">${amountPrefix}¥${record.amount.toFixed(2)}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 更新年度明细表
+        function updateYearlyDetailTable() {
+            const tableBody = document.getElementById('yearlyDetailTable');
+            tableBody.innerHTML = '';
+            
+            // 计算每个月的支出、收入和净收入
+            const monthlyData = {};
+            
+            // 初始化数据结构
+            for (let month = 0; month < 12; month++) {
+                monthlyData[month] = {
+                    expense: 0,
+                    income: 0,
+                    netIncome: 0,
+                    budgetUsage: 0
+                };
+            }
+            
+            // 填充数据
+            records.forEach(record => {
+                const recordDate = new Date(record.date);
+                const year = recordDate.getFullYear();
+                const month = recordDate.getMonth();
+                
+                if (year === currentDetailYear) {
+                    if (record.type === 'expense') {
+                        monthlyData[month].expense += record.amount;
+                    } else {
+                        monthlyData[month].income += record.amount;
+                    }
+                }
+            });
+            
+            // 计算净收入和预算使用率
+            for (let month = 0; month < 12; month++) {
+                monthlyData[month].netIncome = monthlyData[month].income - monthlyData[month].expense;
+                monthlyData[month].budgetUsage = (monthlyData[month].expense / budget) * 100;
+            }
+            
+            // 填充表格
+            for (let month = 0; month < 12; month++) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${month + 1}月</td>
+                    <td class="expense">¥${monthlyData[month].expense.toFixed(2)}</td>
+                    <td class="income">¥${monthlyData[month].income.toFixed(2)}</td>
+                    <td class="${monthlyData[month].netIncome >= 0 ? 'income' : 'expense'}">${monthlyData[month].netIncome >= 0 ? '+' : ''}¥${monthlyData[month].netIncome.toFixed(2)}</td>
+                    <td>${monthlyData[month].budgetUsage.toFixed(1)}%</td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // 更新支出分类列表
+        function updateExpenseCategoriesList() {
+            const container = document.getElementById('expenseCategoriesList');
+            container.innerHTML = '';
+            
+            if (expenseCategories.length === 0) {
+                container.innerHTML = '<p class="text-muted">暂无支出分类</p>';
+                return;
+            }
+            
+            expenseCategories.forEach(category => {
+                // 跳过默认分类
+                if (['餐饮', '购物', '交通', '娱乐', '住房', '医疗', '教育', '其他'].includes(category)) {
+                    return;
+                }
+                
+                const item = document.createElement('div');
+                item.className = 'd-flex justify-content-between align-items-center mb-2 p-2 border rounded';
+                item.innerHTML = `
+                    <span>${category}</span>
+                    <button class="btn btn-sm btn-outline-danger delete-expense-category-btn" data-category="${category}">删除</button>
+                `;
+                container.appendChild(item);
+            });
+            
+            // 添加删除分类按钮事件
+            document.querySelectorAll('.delete-expense-category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const categoryToDelete = this.dataset.category;
+                    if (confirm(`确定要删除支出分类"${categoryToDelete}"吗？此操作不可撤销！`)) {
+                        // 从分类列表中删除
+                        expenseCategories = expenseCategories.filter(cat => cat !== categoryToDelete);
+                        localStorage.setItem('expenseCategories', JSON.stringify(expenseCategories));
+                        
+                        // 将该分类的财务记录移动到"其他"分类
+                        records.forEach(record => {
+                            if (record.type === 'expense' && record.category === categoryToDelete) {
+                                record.category = '其他';
+                            }
+                        });
+                        localStorage.setItem('records', JSON.stringify(records));
+                        
+                        // 更新UI
+                        updateUI();
+                        updateExpenseCategoriesList();
+                        updateMonthlyDetailTable();
+                        updateYearlyDetailTable();
+                        
+                        alert('支出分类已删除！');
+                    }
+                });
+            });
+        }
+        
+        // 更新收入分类列表
+        function updateIncomeCategoriesList() {
+            const container = document.getElementById('incomeCategoriesList');
+            container.innerHTML = '';
+            
+            if (incomeCategories.length === 0) {
+                container.innerHTML = '<p class="text-muted">暂无收入分类</p>';
+                return;
+            }
+            
+            incomeCategories.forEach(category => {
+                // 跳过默认分类
+                if (['工资', '奖金', '投资', '兼职', '理财', '其他'].includes(category)) {
+                    return;
+                }
+                
+                const item = document.createElement('div');
+                item.className = 'd-flex justify-content-between align-items-center mb-2 p-2 border rounded';
+                item.innerHTML = `
+                    <span>${category}</span>
+                    <button class="btn btn-sm btn-outline-danger delete-income-category-btn" data-category="${category}">删除</button>
+                `;
+                container.appendChild(item);
+            });
+            
+            // 添加删除分类按钮事件
+            document.querySelectorAll('.delete-income-category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const categoryToDelete = this.dataset.category;
+                    if (confirm(`确定要删除收入分类"${categoryToDelete}"吗？此操作不可撤销！`)) {
+                        // 从分类列表中删除
+                        incomeCategories = incomeCategories.filter(cat => cat !== categoryToDelete);
+                        localStorage.setItem('incomeCategories', JSON.stringify(incomeCategories));
+                        
+                        // 将该分类的财务记录移动到"其他"分类
+                        records.forEach(record => {
+                            if (record.type === 'income' && record.category === categoryToDelete) {
+                                record.category = '其他';
+                            }
+                        });
+                        localStorage.setItem('records', JSON.stringify(records));
+                        
+                        // 更新UI
+                        updateUI();
+                        updateIncomeCategoriesList();
+                        updateMonthlyDetailTable();
+                        updateYearlyDetailTable();
+                        
+                        alert('收入分类已删除！');
+                    }
+                });
+            });
+        }
+        
+        // 导出数据
+        function exportData() {
+            if (records.length === 0) {
+                alert('暂无数据可导出');
+                return;
+            }
+            
+            // 创建CSV内容
+            let csvContent = "类型,日期,分类,描述,支付方式/来源,金额\n";
+            records.forEach(record => {
+                const paymentSource = record.type === 'expense' ? record.payment : record.source || '';
+                csvContent += `"${record.type === 'expense' ? '支出' : '收入'}","${record.date}","${record.category}","${record.description || ''}","${paymentSource}","${record.amount}"\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `财务记录_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('数据导出成功！');
+        }
+        
+        // 导入数据
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csvContent = e.target.result;
+                    const lines = csvContent.split('\n');
+                    const importedRecords = [];
+                    
+                    // 跳过标题行
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+                        
+                        // 解析CSV行
+                        const values = parseCSVLine(line);
+                        if (values.length < 6) continue;
+                        
+                        const [type, date, category, description, paymentSource, amount] = values;
+                        
+                        // 创建财务记录对象
+                        const record = {
+                            id: Date.now() + i,
+                            type: type === '支出' ? 'expense' : 'income',
+                            date: date,
+                            category: category,
+                            description: description,
+                            amount: parseFloat(amount)
+                        };
+                        
+                        // 根据类型设置支付方式或来源
+                        if (type === '支出') {
+                            record.payment = paymentSource;
+                        } else {
+                            record.source = paymentSource;
+                        }
+                        
+                        importedRecords.push(record);
+                        
+                        // 添加新分类到分类列表
+                        if (type === '支出' && !expenseCategories.includes(category)) {
+                            expenseCategories.push(category);
+                        } else if (type === '收入' && !incomeCategories.includes(category)) {
+                            incomeCategories.push(category);
+                        }
+                    }
+                    
+                    // 合并导入的数据
+                    records = [...records, ...importedRecords];
+                    localStorage.setItem('records', JSON.stringify(records));
+                    localStorage.setItem('expenseCategories', JSON.stringify(expenseCategories));
+                    localStorage.setItem('incomeCategories', JSON.stringify(incomeCategories));
+                    
+                    // 更新UI
+                    updateUI();
+                    initChart('daily');
+                    updateMonthlyDetailTable();
+                    updateYearlyDetailTable();
+                    updateExpenseCategoriesList();
+                    updateIncomeCategoriesList();
+                    initMonthSelector();
+                    initYearSelector();
+                    
+                    alert(`成功导入 ${importedRecords.length} 条财务记录！`);
+                } catch (error) {
+                    alert('导入失败：文件格式不正确');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // 解析CSV行
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            values.push(current);
+            return values;
+        }
+    </script>
+</body>
+</html>
